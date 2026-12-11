@@ -22,7 +22,9 @@ def solve(data):
         return -1
     # Triples come in u, v, w order; store as (w, u, v) so the sort is
     # by weight. zip() over the same iterator pulls each triple in order.
-    edges = [(w, u, v) for u, v, w in zip(it, it, it)]
+    # Self-loops can never join the tree, so drop them here: fewer tuples
+    # to sort and one less branch in the union-find loop below.
+    edges = [(w, u, v) for u, v, w in zip(it, it, it) if u != v]
     edges.sort()
     parent = list(range(n))
     size = [1] * n
@@ -30,8 +32,6 @@ def solve(data):
     taken = 0
     need = n - 1
     for w, u, v in edges:
-        if u == v:
-            continue
         while parent[u] != u:
             parent[u] = parent[parent[u]]
             u = parent[u]
